@@ -1,0 +1,9 @@
+/* Three-way merge: independent changes combine; divergent changes are rejected. */
+function mergeState(base,local,remote){
+ const conflicts=[]; const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const combine=(b,l,r,label)=>{if(eq(l,r))return l;if(eq(b,l))return r;if(eq(b,r))return l;conflicts.push(label);return l};
+ const map=xs=>Object.fromEntries(xs.map(x=>[x.id,x]));
+ const group=(b,l,r,label)=>Object.fromEntries([...new Set([...Object.keys(b),...Object.keys(l),...Object.keys(r)])].map(k=>[k,combine(b[k],l[k],r[k],label+' '+k)]).filter(([,v])=>v!==undefined));
+ const value={students:Object.values(group(map(base.students),map(local.students),map(remote.students),'Estudante')),activities:Object.values(group(map(base.activities),map(local.activities),map(remote.activities),'Atividade')),records:group(base.records,local.records,remote.records,'Registro')};
+ return {value,conflicts};
+}
