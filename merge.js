@@ -5,5 +5,7 @@ function mergeState(base,local,remote){
  const map=xs=>Object.fromEntries(xs.map(x=>[x.id,x]));
  const group=(b,l,r,label)=>Object.fromEntries([...new Set([...Object.keys(b),...Object.keys(l),...Object.keys(r)])].map(k=>[k,combine(b[k],l[k],r[k],label+' '+k)]).filter(([,v])=>v!==undefined));
  const value={students:Object.values(group(map(base.students),map(local.students),map(remote.students),'Estudante')),activities:Object.values(group(map(base.activities),map(local.activities),map(remote.activities),'Atividade')),records:group(base.records,local.records,remote.records,'Registro')};
+ const students=new Map(value.students.map(s=>[s.id,s])), activities=new Map(value.activities.map(a=>[a.id,a]));
+ for(const k of Object.keys(value.records)){const [a,s]=k.split('|');if(!students.has(s)||!activities.has(a)||students.get(s).turma!==activities.get(a).turma)conflicts.push('Registro incompatível com exclusão ou transferência: '+k);}
  return {value,conflicts};
 }
