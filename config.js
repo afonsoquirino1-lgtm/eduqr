@@ -1,0 +1,1 @@
+window.EDUQR_CONFIG = { url: "", key: "" };
