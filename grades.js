@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id), R=GradeRules, say=s=>$('status').textCo
 let client,user,context=null,rows=[],busy=false,changed=false;
 const controls=['year','class','subject','period','count'];
 function remember(){if(!user)return;try{sessionStorage.setItem('eduqr-notas-ui:'+user.id,JSON.stringify({fields:Object.fromEntries(controls.map(id=>[id,$(id).value])),loaded:!!context}))}catch{}}
-function restoreUI(){try{const p=JSON.parse(sessionStorage.getItem('eduqr-notas-ui:'+user.id)||'null');if(!p)return false;for(const id of controls)if(typeof p.fields?.[id]==='string')$(id).value=p.fields[id];return p.loaded===true}catch{return false}}
+function restoreUI(){try{const p=JSON.parse(sessionStorage.getItem('eduqr-notas-ui:'+user.id)||'null');if(!p)return false;for(const id of controls)if(typeof p.fields?.[id]==='string')$(id).value=id==='count'&&!['2','3'].includes(p.fields[id])?'3':p.fields[id];return p.loaded===true}catch{return false}}
 const classes=[1,2,3].flatMap(n=>Array.from(n===1?'ABCDE':'ABCD',c=>n+'ª Série '+c));
 $('year').value=new Date().getFullYear();
 $('class').replaceChildren(new Option('Selecione',''),...classes.map(t=>new Option(t,t)));
