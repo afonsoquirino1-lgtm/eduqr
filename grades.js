@@ -4,7 +4,7 @@ let client,user,context=null,rows=[],busy=false,changed=false;
 const controls=['year','class','subject','period','count'];
 function remember(){if(!user)return;try{sessionStorage.setItem('eduqr-notas-ui:'+user.id,JSON.stringify({fields:Object.fromEntries(controls.map(id=>[id,$(id).value])),loaded:!!context}))}catch{}}
 function restoreUI(){try{const p=JSON.parse(sessionStorage.getItem('eduqr-notas-ui:'+user.id)||'null');if(!p)return false;for(const id of controls)if(typeof p.fields?.[id]==='string')$(id).value=id==='count'&&!['2','3'].includes(p.fields[id])?'3':p.fields[id];return p.loaded===true}catch{return false}}
-const classes=[1,2,3].flatMap(n=>Array.from(n===1?'ABCDE':'ABCD',c=>n+'ª Série '+c));
+const classes=[1,2,3].flatMap(n=>Array.from(n===1?'ABCDE':'ABCD',c=>n+'ª Série '+c)).concat('Prova Final');
 $('year').value=SchoolCalendar.date().slice(0,4);$('period').value=SchoolCalendar.period();
 $('class').replaceChildren(new Option('Selecione',''),...classes.map(t=>new Option(t,t)));
 const clone=x=>JSON.parse(JSON.stringify(x));
