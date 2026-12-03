@@ -1,0 +1,1 @@
+window.EDUQR8_TEST_CONFIG={"url":"https://nzobevplynnsawsanpba.supabase.co","key":"sb_publishable_J_a8wI6zLoaVV4ZaKYyU8w_EzsVL1YK"};
