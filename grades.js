@@ -5,13 +5,13 @@ const controls=['year','class','subject','period','count'];
 function remember(){if(!user)return;try{sessionStorage.setItem('eduqr-notas-ui:'+user.id,JSON.stringify({fields:Object.fromEntries(controls.map(id=>[id,$(id).value])),loaded:!!context}))}catch{}}
 function restoreUI(){try{const p=JSON.parse(sessionStorage.getItem('eduqr-notas-ui:'+user.id)||'null');if(!p)return false;for(const id of controls)if(typeof p.fields?.[id]==='string')$(id).value=id==='count'&&!['2','3'].includes(p.fields[id])?'3':p.fields[id];return p.loaded===true}catch{return false}}
 const classes=[1,2,3].flatMap(n=>Array.from(n===1?'ABCDE':'ABCD',c=>n+'ª Série '+c));
-$('year').value=new Date().getFullYear();
+$('year').value=SchoolCalendar.date().slice(0,4);$('period').value=SchoolCalendar.period();
 $('class').replaceChildren(new Option('Selecione',''),...classes.map(t=>new Option(t,t)));
 const clone=x=>JSON.parse(JSON.stringify(x));
 function lock(v){busy=v;for(const id of [...controls,'load','save','publish','unpublish','clearGrades'])$(id).disabled=v;for(const x of $('body').querySelectorAll('input'))x.disabled=v||x.dataset.locked==='1'}
 function clear(){context=null;rows=[];changed=false;$('sheet').hidden=true;$('body').replaceChildren()}
 function invalidate(){if(changed&&!confirm('Descartar alterações não salvas desta tela?')){if(context){$('year').value=context.year;$('class').value=context.turma;$('subject').value=context.subject;$('period').value=context.period;$('count').value=context.count||''}return}clear()}
-controls.forEach(id=>$(id).addEventListener('change',()=>{invalidate();remember()}));window.addEventListener('pagehide',remember);
+controls.forEach(id=>$(id).addEventListener('change',()=>{const before=context;invalidate();if(id==='year'&&(!before||!context))$('period').value=SchoolCalendar.period(SchoolCalendar.date(),$('year').value);remember()}));window.addEventListener('pagehide',remember);
 window.addEventListener('beforeunload',e=>{if(changed){e.preventDefault();e.returnValue=''}});
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
 function cell(tr,text){const d=el('td',text);tr.append(d);return d}
