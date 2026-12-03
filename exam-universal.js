@@ -1,0 +1,7 @@
+/* Universal card format U1: static geometry, no student or exam data. */
+const UniversalCard=(()=>{
+const code=n=>{ExamOMR.layout(n);return 'EDUQR:OMR:U1:'+n+':ABCDE'};
+function draw(n){const E=ExamOMR,c=document.createElement('canvas');c.width=E.W*2;c.height=E.H*2;const g=c.getContext('2d');g.scale(2,2);g.fillStyle='white';g.fillRect(0,0,E.W,E.H);g.fillStyle='black';for(const [x,y] of [[20,20],[780,20],[20,1060],[780,1060]])g.fillRect(x-10,y-10,20,20);const qr=document.createElement('div');new QRCode(qr,{text:code(n),width:144,height:144,correctLevel:QRCode.CorrectLevel.M});g.drawImage(qr.querySelector('canvas'),328,44);g.font='18px Arial';for(const q of E.layout(n)){if(q.q===1||q.q===Math.ceil(n/2)+1)q.options.forEach((o,j)=>g.fillText('ABCDE'[j],o.x-6,245));g.fillText(String(q.q).padStart(2,'0'),q.x-47,q.y+6);for(const o of q.options){g.beginPath();g.arc(o.x,o.y,o.r,0,Math.PI*2);g.lineWidth=1.8;g.stroke()}}return c}
+function roster(text){const rows=new Map();for(const line of text.split(/\r?\n/)){if(!line.trim())continue;const p=line.split(';').map(x=>x.trim());if(p.length!==2||!p[0]||!p[1]||p[0].length>100||p[1].length>150||rows.has(p[0]))throw Error('Lista inválida ou identificador duplicado. Use identificador; nome.');rows.set(p[0],p[1])}if(!rows.size||rows.size>1000)throw Error('Informe de 1 a 1000 estudantes fictícios.');return new Map([...rows].sort((a,b)=>a[1].localeCompare(b[1],'pt-BR')))}
+return {code,draw,roster};
+})();
