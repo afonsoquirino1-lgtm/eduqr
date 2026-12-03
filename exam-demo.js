@@ -82,8 +82,9 @@ async function restoreEvaluation(id){if(busy||reading)return;if(!id)return;if(ex
 
 
 $('presetTest').onclick=()=>{if(busy||reading||cloudMode){say('Utilize o modo demonstração para o teste.');return}$('n').value='10';$('total').value='10';keyForm();Array.from($('keys').querySelectorAll('select')).forEach((s,i)=>s.value='ABCDE'[i%5]);say('Gabarito de teste preparado. Confirme a prova e leia a amostra preenchida. A nota esperada é 10.');};
-$('newExam').onclick=()=>{if(busy||reading)return;if(results.size&&savedSignature!==JSON.stringify([exam,[...results]])&&!confirm('Há alterações não salvas. Encerrar esta avaliação?'))return;clearSession();say('Configure uma nova avaliação.');$('setup').scrollIntoView({block:'start'})};
+$('newExam').onclick=()=>{if(busy||reading)return;if(results.size&&savedSignature!==JSON.stringify([exam,[...results]])&&!confirm('Há alterações não salvas. Encerrar esta avaliação?'))return;clearSession();$('year').value=SchoolCalendar.date().slice(0,4);$('period').value=SchoolCalendar.period();rememberExamUI();say('Configure uma nova avaliação.');$('setup').scrollIntoView({block:'start'})};
 $('n').onchange=()=>{try{keyForm()}catch(e){say(e.message)}};
+$('year').value=SchoolCalendar.date().slice(0,4);$('period').value=SchoolCalendar.period();$('year').addEventListener('change',()=>{if(!exam){$('period').value=SchoolCalendar.period(SchoolCalendar.date(),$('year').value);rememberExamUI()}});
 keyForm();
 (async()=>{let p=null;busy=true;lockSetup(true);$('setup').hidden=true;try{uiExamOwner=await ExamCloud.connect();cloudMode=true;$('setup').hidden=false;p=readExamUI();restoreExamFields(p);say('Conta conectada. Configure a avaliação.')}catch(e){say('Entre no EduQR para corrigir provas reais.');}finally{busy=false;lockSetup(false)}if(cloudMode&&p?.id&&typeof p.id==='string'){try{await restoreEvaluation(p.id);if(exam?.id===p.id){pending();if(cards.has(p.student)&&!results.has(p.student))$('studentChoice').value=p.student;pending();scorePreview();rememberExamUI()}}catch(e){say('Não foi possível retomar a avaliação. Atualize a página e confira a conexão.')}}})();
 })();
